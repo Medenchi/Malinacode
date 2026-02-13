@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MalinaCode</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Courier New",monospace}
+body{
+  background:#000;color:#00ff88;height:100vh;overflow:hidden;
+  display:flex;justify-content:center;align-items:center;cursor:none;
+}
+
+/* ---- GRID BACKGROUND ---- */
+.grid{
+  position:fixed;width:200%;height:200%;
+  background-image:
+    linear-gradient(#111 1px,transparent 1px),
+    linear-gradient(90deg,#111 1px,transparent 1px);
+  background-size:40px 40px;
+  z-index:0;transform:translate(-25%,-25%);
+  transition:transform .08s ease-out;
+}
+
+/* ---- TERMINAL WINDOW ---- */
+.window{
+  position:relative;width:95%;max-width:900px;
+  background:#050505;border-radius:20px;
+  border:1px solid #222;padding:30px 35px;
+  box-shadow:0 0 50px rgba(0,255,100,.15);
+  z-index:2;
+}
+
+.window-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;
+}
+
+.dots{display:flex;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%}
+.red{background:#ff5f56}
+.yellow{background:#ffbd2e}
+.green{background:#27c93f}
+
+/* ---- TABS ---- */
+.tabs{
+  display:flex;gap:20px;margin-bottom:20px;
+}
+.tab{
+  cursor:pointer;padding:6px 10px;border-radius:8px;
+  border:1px solid #222;
+}
+.tab.active{
+  background:#00ff88;color:#000;
+}
+
+.section{display:none;animation:fade .3s ease}
+.section.active{display:block}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+h1{font-size:22px;margin-bottom:15px}
+p{margin-bottom:10px;line-height:1.5}
+
+.button{
+  display:inline-block;margin-top:15px;
+  padding:8px 18px;border:1px solid #00ff88;
+  border-radius:8px;cursor:pointer;transition:.2s;
+}
+.button:hover{background:#00ff88;color:#000}
+
+/* ---- CUSTOM MINI CURSOR ---- */
+.cursor{
+  width:8px;height:8px;background:#00ff88;
+  position:fixed;z-index:999;border-radius:2px;
+  pointer-events:none;transform:translate(-50%,-50%);
+}
+</style>
+</head>
+<body>
+
+<div class="grid" id="grid"></div>
+<div class="cursor" id="cursor"></div>
+
+<div class="window">
+  <div class="window-header">
+    <div class="dots">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="home">Главная</div>
+    <div class="tab" data-tab="services">Услуги</div>
+    <div class="tab" data-tab="about">О нас</div>
+    <div class="tab" data-tab="contact">Контакты</div>
+  </div>
+
+  <div class="section active" id="home">
+    <h1 class="decode">MalinaCode</h1>
+    <p class="decode">Студия разработки Telegram-ботов</p>
+    <p class="decode">Автоматизация малого и среднего бизнеса</p>
+  </div>
+
+  <div class="section" id="services">
+    <p class="decode">> Боты для приёма заявок</p>
+    <p class="decode">> Автопостинг контента</p>
+    <p class="decode">> CRM внутри Telegram</p>
+    <p class="decode">> Интеграции с API</p>
+  </div>
+
+  <div class="section" id="about">
+    <p class="decode">MalinaCode — независимая студия автоматизации.</p>
+    <p class="decode">Разрабатываем лёгкие и надёжные решения.</p>
+  </div>
+
+  <div class="section" id="contact">
+    <p class="decode">Telegram: @yourusername</p>
+    <p class="decode">Email: hello@malinacode.dev</p>
+  </div>
+</div>
+
+<script>
+// ---- GRID PARALLAX ----
+const grid = document.getElementById("grid");
+
+window.addEventListener("mousemove",(e)=>{
+  let x=(e.clientX/window.innerWidth-.5)*10;
+  let y=(e.clientY/window.innerHeight-.5)*10;
+  grid.style.transform=`translate(${-25+x}%,${-25+y}%)`;
+});
+
+window.addEventListener("deviceorientation",(e)=>{
+  let x=e.gamma||0;
+  let y=e.beta||0;
+  grid.style.transform=`translate(${-25+x/10}%,${-25+y/10}%)`;
+});
+
+// ---- TABS ----
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById(tab.dataset.tab).classList.add("active");
+  }
+});
+
+// ---- MINI CURSOR ----
+const cursor=document.getElementById("cursor");
+document.addEventListener("mousemove",(e)=>{
+  cursor.style.left=e.clientX+"px";
+  cursor.style.top=e.clientY+"px";
+});
+
+// ---- DECODE TEXT EFFECT ----
+const chars="&%$#@!?<>[]{}+=-*/\\|";
+
+function decodeText(element){
+  const finalText=element.textContent;
+  let iterations=0;
+  const interval=setInterval(()=>{
+    element.textContent=finalText
+      .split("")
+      .map((letter,index)=>{
+        if(index<iterations) return finalText[index];
+        return chars[Math.floor(Math.random()*chars.length)];
+      })
+      .join("");
+    if(iterations>=finalText.length){
+      clearInterval(interval);
+    }
+    iterations+=1/2;
+  },30);
+}
+
+document.querySelectorAll(".decode").forEach(el=>{
+  decodeText(el);
+});
+</script>
+
+</body>
+</html>
